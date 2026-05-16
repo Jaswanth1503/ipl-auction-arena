@@ -1,8 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LobbyPage() {
+
+  const router = useRouter();
+
+  const [auctionStarted, setAuctionStarted] = useState(false);
 
   const searchParams = useSearchParams();
 
@@ -38,11 +43,19 @@ export default function LobbyPage() {
 
           </div>
 
-          <button className="bg-yellow-400 text-black px-8 py-4 rounded-2xl font-bold text-xl hover:bg-yellow-300 transition">
+          {!auctionStarted && (
+            <button
+              onClick={() => {
+                setAuctionStarted(true);
+                router.push("/auction");
+              }}
+              className="bg-yellow-400 text-black px-8 py-4 rounded-2xl font-bold text-xl hover:bg-yellow-300 transition"
+            >
 
-            Start Auction
+              Start Auction
 
-          </button>
+            </button>
+          )}
 
         </div>
 

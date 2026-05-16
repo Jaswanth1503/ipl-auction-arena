@@ -1,4 +1,4 @@
-import Navbar from "@/components/Navbar";
+
 import PlayerCard from "@/components/PlayerCard";
 import { allPlayers } from "@/data/allPlayers";
 
@@ -9,7 +9,7 @@ export default function PlayersPage() {
     <main className="bg-black min-h-screen">
 
       {/* NAVBAR */}
-      <Navbar />
+    
 
       {/* PAGE SECTION */}
       <section className="pt-36 px-10 pb-20">

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function HeroSection() {
 
   return (
@@ -29,13 +31,27 @@ export default function HeroSection() {
         {/* BUTTONS */}
         <div className="mt-10 flex flex-col md:flex-row gap-6 justify-center">
 
-          <button className="px-8 py-4 bg-yellow-400 text-black text-lg rounded-xl font-bold hover:scale-105 transition">
-            CREATE ROOM
-          </button>
+          {/* CREATE ROOM */}
+          <Link href="/create-room">
 
-          <button className="px-8 py-4 border border-yellow-400 text-yellow-400 text-lg rounded-xl font-bold hover:bg-yellow-400 hover:text-black transition">
-            JOIN ROOM
-          </button>
+            <button className="px-8 py-4 bg-yellow-400 text-black text-lg rounded-xl font-bold hover:scale-105 transition">
+
+              CREATE ROOM
+
+            </button>
+
+          </Link>
+
+          {/* JOIN ROOM */}
+          <Link href="/join-room">
+
+            <button className="px-8 py-4 border border-yellow-400 text-yellow-400 text-lg rounded-xl font-bold hover:bg-yellow-400 hover:text-black transition">
+
+              JOIN ROOM
+
+            </button>
+
+          </Link>
 
         </div>
 

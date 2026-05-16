@@ -44,6 +44,40 @@ export default function AuctionPage() {
 
   ];
 
+  const teams = [
+
+    {
+      name: "MI",
+      logo: "/logos/mi.png",
+    },
+
+    {
+      name: "CSK",
+      logo: "/logos/csk.png",
+    },
+
+    {
+      name: "RCB",
+      logo: "/logos/rcb.png",
+    },
+
+    {
+      name: "KKR",
+      logo: "/logos/kkr.png",
+    },
+
+    {
+      name: "SRH",
+      logo: "/logos/srh.png",
+    },
+
+    {
+      name: "RR",
+      logo: "/logos/rr.png",
+    },
+
+  ];
+
   const [playerIndex, setPlayerIndex] = useState(0);
 
   const [currentBid, setCurrentBid] = useState(
@@ -51,11 +85,19 @@ export default function AuctionPage() {
   );
 
   const [highestBidder, setHighestBidder] =
-    useState("MI");
+    useState("");
+
+  const [highestBidderLogo, setHighestBidderLogo] =
+    useState("");
 
   const [timeLeft, setTimeLeft] = useState(12);
 
   const [purse] = useState(80);
+
+  const [showSoldAnimation, setShowSoldAnimation] =
+    useState(false);
+
+  const [soldText, setSoldText] = useState("");
 
   const [chatInput, setChatInput] = useState("");
 
@@ -75,20 +117,9 @@ export default function AuctionPage() {
     "Virat Kohli sold to RCB for ₹21 Cr",
     "Pant sold to LSG for ₹18 Cr",
     "Gill sold to GT for ₹16 Cr",
-    "Bumrah sold to MI for ₹15 Cr",
   ]);
 
-  const [mySquad] = useState([
-    {
-      name: "Rohit Sharma",
-      price: "2",
-    },
-
-    {
-      name: "Bumrah",
-      price: "2",
-    },
-  ]);
+  const [mySquad, setMySquad] = useState<string[]>([]);
 
   const currentPlayer = players[playerIndex];
 
@@ -106,36 +137,62 @@ export default function AuctionPage() {
 
   }, [timeLeft]);
 
+  useEffect(() => {
+
+    if (timeLeft === 0) {
+
+      if (highestBidder) {
+
+        const soldMessage =
+          `${currentPlayer.name} SOLD TO ${highestBidder} FOR ₹${currentBid.toFixed(2)} Cr`;
+
+        setSoldText(soldMessage);
+
+        setSoldPlayers((prev) => [
+          soldMessage,
+          ...prev,
+        ]);
+
+        if (highestBidder === "You") {
+          setMySquad((prev) => [
+            `${currentPlayer.name} - ₹${currentBid.toFixed(2)} Cr`,
+            ...prev,
+          ]);
+        }
+
+        setShowSoldAnimation(true);
+
+        setTimeout(() => {
+
+          setShowSoldAnimation(false);
+
+          nextPlayer();
+
+        }, 2500);
+
+      } else {
+
+        nextPlayer();
+
+      }
+
+    }
+
+  }, [timeLeft]);
+
   const handleBid = (amount: number) => {
 
-    const newBid = currentBid + amount;
+    setCurrentBid((prev) => prev + amount);
 
-    setCurrentBid(newBid);
+    setHighestBidder("You");
 
-    const teams = [
-      "MI",
-      "CSK",
-      "RCB",
-      "KKR",
-      "SRH",
-      "RR",
-    ];
+    setHighestBidderLogo("");
 
-    const randomTeam =
-      teams[Math.floor(Math.random() * teams.length)];
-
-    setHighestBidder(randomTeam);
+    setTimeLeft(12);
 
   };
 
   const nextPlayer = () => {
-
-    setSoldPlayers((prev) => [
-      `${currentPlayer.name} sold to ${highestBidder} for ₹${currentBid.toFixed(
-        2
-      )} Cr`,
-      ...prev,
-    ]);
 
     const next =
       playerIndex === players.length - 1
@@ -147,6 +204,10 @@ export default function AuctionPage() {
     setCurrentBid(players[next].price);
 
     setTimeLeft(12);
+
+    setHighestBidder("");
+
+    setHighestBidderLogo("");
 
   };
 
@@ -169,6 +230,28 @@ export default function AuctionPage() {
   return (
 
     <div className="min-h-screen bg-black text-white p-4 overflow-x-hidden">
+
+      {/* SOLD ANIMATION */}
+
+      {showSoldAnimation && (
+
+        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center">
+
+          <div className="text-center animate-pulse">
+
+            <h1 className="text-yellow-400 text-8xl font-black mb-6">
+              SOLD
+            </h1>
+
+            <p className="text-white text-4xl font-bold">
+              {soldText}
+            </p>
+
+          </div>
+
+        </div>
+
+      )}
 
       {/* TOP */}
 
@@ -200,7 +283,7 @@ export default function AuctionPage() {
 
         <div className="xl:col-span-2 flex flex-col gap-6">
 
-          {/* MAIN PLAYER PANEL */}
+          {/* PLAYER PANEL */}
 
           <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-4 md:p-6">
 
@@ -213,7 +296,7 @@ export default function AuctionPage() {
                 <img
                   src={currentPlayer.image}
                   alt={currentPlayer.name}
-                  className="w-full max-h-[550px] object-contain"
+                  className="max-w-[320px] w-full max-h-[320px] object-contain"
                 />
 
               </div>
@@ -229,8 +312,6 @@ export default function AuctionPage() {
                 <p className="text-gray-400 text-2xl mb-6">
                   {currentPlayer.role} • {currentPlayer.team}
                 </p>
-
-                {/* CURRENT BID */}
 
                 <div className="mb-6">
 
@@ -252,9 +333,35 @@ export default function AuctionPage() {
                     Highest Bidder
                   </p>
 
-                  <h3 className="text-4xl font-bold text-green-400">
-                    {highestBidder}
-                  </h3>
+                  {highestBidder ? (
+
+                    <div className="flex items-center gap-4 mt-3">
+
+                      {highestBidderLogo ? (
+                        <img
+                          src={highestBidderLogo}
+                          alt="team-logo"
+                          className="w-16 h-16 object-contain"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 rounded-full bg-yellow-400 text-black flex items-center justify-center text-xl font-bold">
+                          Y
+                        </div>
+                      )}
+
+                      <h3 className="text-4xl font-bold text-green-400">
+                        {highestBidder}
+                      </h3>
+
+                    </div>
+
+                  ) : (
+
+                    <p className="text-3xl text-gray-500 mt-3">
+                      No Bids Yet
+                    </p>
+
+                  )}
 
                 </div>
 
@@ -272,72 +379,70 @@ export default function AuctionPage() {
 
                 </div>
 
-                {/* BUTTONS */}
-
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-
-                  <button
-                    onClick={() => handleBid(0.25)}
-                    className="bg-yellow-400 text-black font-bold py-4 rounded-2xl text-xl"
-                  >
-                    +25L
-                  </button>
-
-                  <button
-                    onClick={() => handleBid(0.5)}
-                    className="bg-yellow-400 text-black font-bold py-4 rounded-2xl text-xl"
-                  >
-                    +50L
-                  </button>
-
-                  <button
-                    onClick={() => handleBid(0.75)}
-                    disabled={currentBid < 5}
-                    className={`font-bold py-4 rounded-2xl text-xl
-
-                    ${
-                      currentBid >= 5
-                        ? "bg-yellow-400 text-black"
-                        : "bg-gray-700 text-gray-400"
-                    }
-
-                    `}
-                  >
-                    +75L
-                  </button>
-
-                  <button
-                    onClick={() => handleBid(1)}
-                    disabled={currentBid < 5}
-                    className={`font-bold py-4 rounded-2xl text-xl
-
-                    ${
-                      currentBid >= 5
-                        ? "bg-green-500 text-black"
-                        : "bg-gray-700 text-gray-400"
-                    }
-
-                    `}
-                  >
-                    +1Cr
-                  </button>
-
-                  <button
-                    onClick={nextPlayer}
-                    className="bg-white text-black font-bold py-4 rounded-2xl text-xl"
-                  >
-                    NEXT
-                  </button>
-
-                </div>
-
               </div>
+
+            </div>
+
+            {/* BID BUTTONS */}
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mt-6">
+
+              <button
+                onClick={() => handleBid(0.25)}
+                className="bg-yellow-400 text-black font-bold py-4 rounded-2xl text-xl"
+              >
+                +25L
+              </button>
+
+              <button
+                onClick={() => handleBid(0.5)}
+                className="bg-yellow-400 text-black font-bold py-4 rounded-2xl text-xl"
+              >
+                +50L
+              </button>
+
+              <button
+                onClick={() => handleBid(0.75)}
+                disabled={currentBid < 5}
+                className={`font-bold py-4 rounded-2xl text-xl ${
+                  currentBid >= 5
+                    ? "bg-yellow-400 text-black"
+                    : "bg-gray-700 text-gray-400"
+                }`}
+              >
+                +75L
+              </button>
+
+              <button
+                onClick={() => handleBid(1)}
+                disabled={currentBid < 5}
+                className={`font-bold py-4 rounded-2xl text-xl ${
+                  currentBid >= 5
+                    ? "bg-green-500 text-black"
+                    : "bg-gray-700 text-gray-400"
+                }`}
+              >
+                +1Cr
+              </button>
+
+              <button
+                onClick={nextPlayer}
+                className="bg-red-500 text-white font-bold py-4 rounded-2xl text-xl"
+              >
+                SKIP
+              </button>
+
+              <button
+                onClick={nextPlayer}
+                className="bg-white text-black font-bold py-4 rounded-2xl text-xl"
+              >
+                NEXT
+              </button>
 
             </div>
 
           </div>
 
-          {/* LIVE CHAT BELOW MAIN PANEL */}
+          {/* LIVE CHAT BELOW BID PANEL */}
 
           <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-6">
 
@@ -345,7 +450,7 @@ export default function AuctionPage() {
               Live Chat
             </h2>
 
-            <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto">
+            <div className="space-y-4 h-[300px] overflow-y-auto pr-2">
 
               {chatMessages.map((msg, index) => (
 
@@ -358,7 +463,7 @@ export default function AuctionPage() {
                     {msg.user}
                   </p>
 
-                  <p className="text-lg">
+                  <p className="text-white text-xl">
                     {msg.message}
                   </p>
 
@@ -368,23 +473,21 @@ export default function AuctionPage() {
 
             </div>
 
-            {/* INPUT */}
+            {/* CHAT INPUT */}
 
-            <div className="flex gap-3">
+            <div className="flex gap-4 mt-6">
 
               <input
                 type="text"
-                value={chatInput}
-                onChange={(e) =>
-                  setChatInput(e.target.value)
-                }
                 placeholder="Type message..."
-                className="flex-1 bg-black border border-yellow-500 rounded-2xl px-4 py-3 outline-none"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                className="flex-1 bg-black border border-yellow-500 rounded-2xl px-5 py-4 text-white outline-none"
               />
 
               <button
                 onClick={sendMessage}
-                className="bg-yellow-400 text-black font-bold px-6 rounded-2xl"
+                className="bg-yellow-400 text-black px-8 rounded-2xl font-bold"
               >
                 Send
               </button>
@@ -439,7 +542,7 @@ export default function AuctionPage() {
 
           {/* SOLD PLAYERS */}
 
-          <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-6 max-h-[350px] overflow-y-auto">
+          <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-6 max-h-[500px] overflow-y-auto">
 
             <h2 className="text-4xl font-bold mb-6">
               Final Sold Players
@@ -463,34 +566,27 @@ export default function AuctionPage() {
           </div>
 
           {/* MY SQUAD */}
-
-          <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-6">
+          <div className="bg-[#020b45] border border-yellow-500 rounded-3xl p-6 max-h-[400px] overflow-y-auto">
 
             <h2 className="text-4xl font-bold mb-6">
               My Squad
             </h2>
 
             <div className="space-y-4">
-
-              {mySquad.map((player, index) => (
-
-                <div
-                  key={index}
-                  className="bg-black rounded-2xl p-4"
-                >
-
-                  <p className="font-bold text-2xl">
-                    {player.name}
-                  </p>
-
-                  <p className="text-gray-400">
-                    ₹{player.price} Cr
-                  </p>
-
-                </div>
-
-              ))}
-
+              {mySquad.length === 0 ? (
+                <p className="text-gray-400">
+                  No players purchased yet.
+                </p>
+              ) : (
+                mySquad.map((player, index) => (
+                  <div
+                    key={index}
+                    className="bg-black rounded-2xl p-4 text-white"
+                  >
+                    {player}
+                  </div>
+                ))
+              )}
             </div>
 
           </div>

@@ -1,15 +1,24 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function JoinRoomPage() {
 
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+
   const [username, setUsername] = useState("");
 
   const [roomCode, setRoomCode] = useState("");
+
+  useEffect(() => {
+    const code = searchParams.get("room");
+    if (code) {
+      setRoomCode(code);
+    }
+  }, [searchParams]);
 
   function joinRoom() {
 
